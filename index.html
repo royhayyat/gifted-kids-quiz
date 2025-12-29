@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>הכנה למחוננים - לומדה חכמה</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFA502; /* צבע חדש לכפתור שמירה */
+            --dark: #2C3E50;
+            --light: #F7F9FC;
+        }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: var(--light);
+            background-image: radial-gradient(#e0e0e0 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin: 0; height: 100vh;
+            display: flex; flex-direction: column; overflow: hidden;
+            color: var(--dark); user-select: none;
+        }
+
+        /* כותרת עליונה */
+        header {
+            background: white; padding: 10px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+        .logo { font-size: 1.2rem; font-weight: bold; color: var(--primary); display: flex; align-items: center; gap: 5px; }
+        .user-badge { background: var(--secondary); color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: bold; }
+
+        /* אזור ראשי */
+        main {
+            flex: 1; position: relative; width: 100%; max-width: 700px; margin: 0 auto;
+            padding: 15px; box-sizing: border-box;
+        }
+
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; 
+            padding: 10px; box-sizing: border-box; overflow-y: auto;
+            animation: fadeIn 0.4s ease;
+        }
+        .screen.active { display: flex; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1, h2 { text-align: center; color: var(--dark); margin-bottom: 20px; }
+
+        /* טפסים וכניסה */
+        .login-box {
+            background: white; padding: 30px; border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center;
+            margin-top: 20px;
+        }
+        input, select {
+            width: 100%; padding: 15px; margin-bottom: 15px;
+            border: 2px solid #eee; border-radius: 12px;
+            font-size: 1.1rem; font-family: inherit; box-sizing: border-box;
+            outline: none; transition: 0.3s;
+        }
+        input:focus, select:focus { border-color: var(--secondary); }
+
+        /* כפתורים */
+        .btn {
+            background: var(--primary); color: white; border: none; padding: 15px; border-radius: 15px;
+            font-size: 1.2rem; font-weight: bold; cursor: pointer;
+            width: 100%; box-shadow: 0 5px 0 #d43f3f;
+            margin-bottom: 15px; transition: transform 0.1s;
+        }
+        .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #d43f3f; }
+        
+        .btn-secondary { background: var(--secondary); box-shadow: 0 5px 0 #3dbbb3; }
+        .btn-secondary:active { box-shadow: 0 1px 0 #3dbbb3; }
+
+        .btn-save { 
+            background: white; color: var(--dark); border: 2px solid #eee; box-shadow: none;
+            margin-top: 10px; font-size: 1rem; padding: 10px;
+        }
+        .btn-save:hover { background: #f0f0f0; border-color: #ccc; }
+
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* כרטיס שאלה */
+        .q-card {
+            background: white; border-radius: 20px; padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.05); margin-bottom: 15px;
+            text-align: center; font-size: 1.3rem; position: relative;
+            border-bottom: 5px solid #eee;
+        }
+
+        #answers-area { display: grid; gap: 10px; }
+        #answers-area.visual { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }
+
+        .ans-btn {
+            background: white; border: 2px solid #eee; border-radius: 15px;
+            padding: 15px; font-size: 1.1rem; cursor: pointer; color: var(--dark);
+            font-family: inherit; font-weight: bold; transition: 0.2s;
+            box-shadow: 0 4px 0 #eee;
+        }
+        .ans-btn:hover { transform: translateY(-2px); border-color: var(--secondary); }
+        .ans-btn:active { transform: translateY(2px); box-shadow: none; }
+
+        /* פידבק וניווט */
+        .feedback {
+            padding: 15px; border-radius: 12px; margin: 15px 0; text-align: center;
+            font-weight: bold; display: none; font-size: 1.1rem;
+        }
+        .feedback.good { background: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+        .feedback.bad { background: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+
+        .nav-controls {
+            display: flex; gap: 10px; margin-top: auto;
+        }
+        .nav-btn { flex: 1; padding: 12px; font-size: 1rem; border-radius: 12px; border:none; cursor: pointer; font-weight: bold; color: white; }
+        #btn-prev { background: #95a5a6; }
+        #btn-next { background: var(--dark); display: none; } /* מוסתר עד לתשובה נכונה */
+
+        /* סרגל התקדמות */
+        .progress-container {
+            width: 100%; background: #eee; height: 10px; border-radius: 5px; margin-bottom: 15px; overflow: hidden;
+        }
+        .progress-bar { height: 100%; background: var(--secondary); width: 0%; transition: width 0.3s; }
+
+        /* מנהל */
+        .admin-tag {
+            position: fixed; bottom: 10px; left: 10px; font-size: 20px; cursor: pointer; opacity: 0.3;
+        }
+        .admin-active { color: red; opacity: 1; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">🦉 חכם-לי</div>
+    <div id="user-display" class="user-badge" style="display:none;">אורח</div>
+</header>
+
+<main>
+    <div id="scr-login" class="screen active">
+        <div class="login-box">
+            <h1>שלום! מי משחק?</h1>
+            
+            <div id="existing-user-area" style="display:none;">
+                <p>בחר שחקן קיים:</p>
+                <select id="user-select"></select>
+                <button class="btn btn-secondary" onclick="GameApp.loginExisting()">המשך משחק ▶</button>
+                <hr style="margin: 20px 0; border:0; border-top:1px solid #eee;">
+            </div>
+
+            <p>שחקן חדש:</p>
+            <input type="text" id="new-username" placeholder="הקלד את שמך כאן...">
+            <button class="btn" onclick="GameApp.createUser()">התחל! 🚀</button>
+        </div>
+    </div>
+
+    <div id="scr-menu" class="screen">
+        <h2 id="menu-welcome">ברוך הבא!</h2>
+        <div class="login-box" style="padding: 15px; margin-top:0;">
+            <button class="btn btn-secondary" onclick="GameApp.init('practice')">🎲 אימון מהיר (60 שאלות)</button>
+            <p style="margin: 10px 0; color:#888;">--- או בחר מבחן ---</p>
+            <div class="grid-menu">
+                <button class="btn" onclick="GameApp.init(1)">מבחן 1</button>
+                <button class="btn" onclick="GameApp.init(2)">מבחן 2</button>
+                <button class="btn" onclick="GameApp.init(3)">מבחן 3</button>
+                <button class="btn" onclick="GameApp.init(4)">מבחן 4</button>
+                <button class="btn" onclick="GameApp.init(5)">מבחן 5</button>
+            </div>
+            <button onclick="GameApp.logout()" style="background:none; border:none; color:#999; margin-top:10px; cursor:pointer;">יציאה / החלף משתמש</button>
+        </div>
+    </div>
+
+    <div id="scr-game" class="screen">
+        <div class="progress-container"><div id="progress-bar" class="progress-bar"></div></div>
+        
+        <div style="display:flex; justify-content:space-between; font-size:0.9rem; color:#666; margin-bottom:5px;">
+            <span id="game-mode-title">מבחן</span>
+            <span id="q-counter">1/50</span>
+        </div>
+
+        <div class="q-card" id="q-text"></div>
+
+        <div id="answers-area"></div>
+
+        <div id="feedback" class="feedback"></div>
+
+        <div class="nav-controls">
+            <button id="btn-prev" class="nav-btn" onclick="GameApp.prev()">חזור</button>
+            <button id="btn-next" class="nav-btn" onclick="GameApp.next()">הבא ❯</button>
+        </div>
+
+        <button class="btn btn-save" onclick="GameApp.saveAndExit()">💾 שמור וצא לתפריט</button>
+    </div>
+</main>
+
+<div id="admin-lock" class="admin-tag" onclick="GameApp.toggleAdmin()">🔒</div>
+
+<script src="questions.js"></script>
+</body>
+</html>
